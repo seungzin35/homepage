@@ -80,6 +80,8 @@ tags:
 
 이번 편으로 3장의 정·사·마 세 갈래가 모두 열렸습니다. 다음 편에서는 그 뒤에 이어지는 4장 «의선곡»과 한소의 길별 모습 이야기를 정리하겠습니다. 지난 개발일지는 [1편](/wuxia-devlog1-shorts-walking), [2편](/wuxia-devlog2-title-bone-dice), [3편](/wuxia-devlog3-new-areas-rivals), [4편](/wuxia-devlog4-cheongunsan)에서 볼 수 있습니다.
 
+다음 이야기는 [개발일지 6편: 4장 «의선곡»과 한소의 길별 옷](/wuxia-devlog6-yiseongok)에서 이어집니다.
+
 ## 함께 보면 좋은 글
 
 - [쟁반 든 점소이의 첫 싸움: 무협 RPG 「청석진」 1분 플레이 영상](/wuxia-letsplay-ep1)
