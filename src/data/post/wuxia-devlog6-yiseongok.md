@@ -96,6 +96,8 @@ tags:
 
 다음 편에서는 첫걸음을 덜 아프게 만든 손질과 3장 다듬기, 그리고 5장 «중도» 이야기를 정리하겠습니다. 지난 개발일지는 [1편](/wuxia-devlog1-shorts-walking), [2편](/wuxia-devlog2-title-bone-dice), [3편](/wuxia-devlog3-new-areas-rivals), [4편](/wuxia-devlog4-cheongunsan), [5편](/wuxia-devlog5-mandoklim-hyeolsagok)에서 볼 수 있습니다.
 
+이어지는 [개발일지 7편](/wuxia-devlog7-jungdo)에서 5장 «중도»를 정리했습니다.
+
 ## 함께 보면 좋은 글
 
 - [쟁반 든 점소이의 첫 싸움: 무협 RPG 「청석진」 1분 플레이 영상](/wuxia-letsplay-ep1)
