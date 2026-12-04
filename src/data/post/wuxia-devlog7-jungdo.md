@@ -97,6 +97,8 @@ tags:
 
 다음 편에서는 5장에 들어간 그림과 남은 그림 채우기, 그리고 후반 무공과 그 효과 그림을 정리하겠습니다. 지난 개발일지는 [1편](/wuxia-devlog1-shorts-walking), [2편](/wuxia-devlog2-title-bone-dice), [3편](/wuxia-devlog3-new-areas-rivals), [4편](/wuxia-devlog4-cheongunsan), [5편](/wuxia-devlog5-mandoklim-hyeolsagok), [6편](/wuxia-devlog6-yiseongok)에서 볼 수 있습니다.
 
+이어지는 이야기는 [개발일지 8편: 5장 그림 채우기와 후반 무공 효과](/wuxia-devlog8-late-skills-fx)에서 볼 수 있습니다.
+
 ## 함께 보면 좋은 글
 
 - [쟁반 든 점소이의 첫 싸움: 무협 RPG 「청석진」 1분 플레이 영상](/wuxia-letsplay-ep1)
