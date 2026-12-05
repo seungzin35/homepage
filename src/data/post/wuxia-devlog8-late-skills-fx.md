@@ -96,6 +96,8 @@ v154에서 이 임시 그림들이 제 모습을 찾았습니다.
 
 다음 편에서는 처음 시작하는 장면과 1·2장의 흐름을 다시 짠 이야기, 그리고 자동 전투에서도 무공이 화려하게 보이도록 바꾼 연출을 정리하겠습니다. 지난 개발일지는 [1편](/wuxia-devlog1-shorts-walking), [2편](/wuxia-devlog2-title-bone-dice), [3편](/wuxia-devlog3-new-areas-rivals), [4편](/wuxia-devlog4-cheongunsan), [5편](/wuxia-devlog5-mandoklim-hyeolsagok), [6편](/wuxia-devlog6-yiseongok), [7편](/wuxia-devlog7-jungdo)에서 볼 수 있습니다.
 
+이어지는 이야기는 [개발일지 9편: 지붕 위 첫 장면과 화려해진 자동 전투](/wuxia-devlog9-cold-open-impact)에서 볼 수 있습니다.
+
 ## 함께 보면 좋은 글
 
 - [쟁반 든 점소이의 첫 싸움: 무협 RPG 「청석진」 1분 플레이 영상](/wuxia-letsplay-ep1)
