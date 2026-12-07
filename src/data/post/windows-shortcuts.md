@@ -51,7 +51,6 @@ tags:
 
 ## 함께 보면 좋은 글
 
-- [윈도우 11 듀얼 모니터 설정 방법 (복제, 확장, 위치 맞추기)](/windows-11-dual-monitor)
 - [윈도우 11 기본 앱 바꾸는 방법 (기본 브라우저, PDF 여는 프로그램)](/windows-11-default-apps)
 
 _참고: Microsoft 고객지원 「Windows의 바로 가기 키」_

@@ -60,7 +60,6 @@ tags:
 
 ## 함께 보면 좋은 글
 
-- [윈도우 11 마이크가 안 될 때 해결 방법 (상대방이 내 목소리를 못 들을 때)](/windows-11-microphone-not-working)
 - [프린터가 오프라인으로 뜰 때 해결 방법 (윈도우 11)](/printer-offline-fix)
 
 _메뉴 이름은 윈도우 버전에 따라 조금 다를 수 있습니다. (참고: Microsoft 고객지원 「Windows에서 소리 또는 오디오 문제 해결」)_

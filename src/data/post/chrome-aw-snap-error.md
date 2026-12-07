@@ -123,7 +123,7 @@ PC·안드로이드·아이폰별 자세한 순서는 [크롬 캐시와 쿠키 �
 | ERR_EMPTY_RESPONSE        | 사이트가 데이터를 보내지 않음 (다운되었을 수 있음)      |
 | ERR_TOO_MANY_REDIRECTS    | 리디렉션이 너무 많음 (쿠키 삭제로 해결되기도 함)        |
 
-전체 오류 코드 목록은 크롬 주소창에 `chrome://network-errors/` 를 입력하면 볼 수 있습니다. "연결이 비공개로 설정되어 있지 않습니다" 오류는 [크롬 '연결이 비공개로 설정되어 있지 않습니다' 오류 해결 방법](/chrome-connection-not-private)에 따로 정리해 두었습니다.
+전체 오류 코드 목록은 크롬 주소창에 `chrome://network-errors/` 를 입력하면 볼 수 있습니다.
 
 ## 정리
 
@@ -144,7 +144,6 @@ PC·안드로이드·아이폰별 자세한 순서는 [크롬 캐시와 쿠키 �
 ## 함께 보면 좋은 글
 
 - [크롬 캐시와 쿠키 삭제하는 방법 (PC, 안드로이드, 아이폰)](/chrome-clear-cache-cookies)
-- [크롬 다운로드 실패 해결 방법 (네트워크 오류, 다운로드 차단됨, 권한 부족)](/chrome-download-failed)
 - [와이파이는 연결됐는데 인터넷이 안 될 때 해결 방법](/wifi-connected-no-internet)
 
 _참고: Google Chrome 고객센터 「Chrome의 연결 및 로드 오류 해결하기」, 「Chrome의 일반적인 오류 메시지 관련 도움말 보기」, 「Chrome 설정을 기본값으로 되돌리기」, 「Chrome 웹 스토어 확장 프로그램 설치 및 관리하기」_
