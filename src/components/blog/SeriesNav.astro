@@ -1,0 +1,59 @@
+---
+// 연재(개발일지·업무 도구 등) 글 아래에 같은 카테고리의 이전 편/다음 편 링크를 고정으로 보여 줍니다.
+import { fetchPosts } from '~/utils/blog';
+import { getPermalink } from '~/utils/permalinks';
+import { categories } from '~/navigation';
+import type { Post } from '~/types';
+
+export interface Props {
+  post: Post;
+}
+const { post } = Astro.props;
+const cat = categories.find((c) => c.text === post.category?.title);
+const isSeries = !!cat && ((cat as { isGame?: boolean }).isGame || (cat as { isTool?: boolean }).isTool);
+let prev: Post | undefined;
+let next: Post | undefined;
+if (isSeries) {
+  const list = (await fetchPosts())
+    .filter((p) => p.category?.title === post.category?.title)
+    .sort((a, b) => a.publishDate.valueOf() - b.publishDate.valueOf());
+  const i = list.findIndex((p) => p.id === post.id);
+  prev = i > 0 ? list[i - 1] : undefined;
+  next = i >= 0 && i < list.length - 1 ? list[i + 1] : undefined;
+}
+---
+
+{
+  isSeries && (prev || next) && (
+    <nav aria-label="연재 이동" class="mx-auto max-w-3xl px-4 sm:px-6 pb-10">
+      <p class="mb-3 font-bold text-heading dark:text-white">
+        {post.category?.title} 연재 ·{' '}
+        <a class="text-primary hover:underline dark:text-indigo-300" href={cat?.href}>
+          전체 목록
+        </a>
+      </p>
+      <div class="grid gap-3 sm:grid-cols-2">
+        {prev ? (
+          <a
+            href={getPermalink(prev.permalink, 'post')}
+            class="block rounded-xl border border-gray-200 p-4 hover:border-primary dark:border-slate-700"
+          >
+            <span class="block text-sm text-muted dark:text-slate-400">← 이전 편</span>
+            <span class="font-semibold text-heading dark:text-white">{prev.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <a
+            href={getPermalink(next.permalink, 'post')}
+            class="block rounded-xl border border-gray-200 p-4 text-right hover:border-primary dark:border-slate-700"
+          >
+            <span class="block text-sm text-muted dark:text-slate-400">다음 편 →</span>
+            <span class="font-semibold text-heading dark:text-white">{next.title}</span>
+          </a>
+        )}
+      </div>
+    </nav>
+  )
+}
