@@ -19,6 +19,12 @@ export const categories = [
     isNovel: true,
   },
   {
+    text: '업무 도구',
+    description: '엑셀·CSV·SQL 변환과 급여 계산기를 직접 만들면서 정한 규칙과 계산 기준',
+    icon: 'tabler:tools',
+    isTool: true,
+  },
+  {
     text: '무협 게임',
     description: '직접 만드는 오프라인 무협 RPG의 세계관과 개발기',
     icon: 'tabler:swords',
@@ -32,8 +38,11 @@ export const categories = [
   },
 ].map((category) => ({ ...category, href: getPermalink(cleanSlug(category.text), 'category') }));
 
-const itCategories = categories.filter((category) => !category.isGame && !category.isAi && !category.isNovel);
+const itCategories = categories.filter(
+  (category) => !category.isGame && !category.isAi && !category.isNovel && !category.isTool
+);
 const aiCategory = categories.find((category) => category.isAi);
+const toolCategory = categories.find((category) => category.isTool);
 export const gameCategories = categories.filter((category) => category.isGame);
 
 export const headerData = {
@@ -52,6 +61,18 @@ export const headerData = {
       text: '미니게임',
       href: getPermalink('/games'),
     },
+    // 업무 도구: datatool.zinnote.kr 도구 모음 + 만든 이야기(블로그 글)
+    ...(toolCategory
+      ? [
+          {
+            text: '업무 도구',
+            links: [
+              { text: '도구 모음 바로가기 ↗', href: 'https://datatool.zinnote.kr/tools/' },
+              { text: '도구 만든 이야기', href: toolCategory.href },
+            ],
+          },
+        ]
+      : []),
     {
       text: '게임 개발기',
       links: gameCategories.map(({ text, href }) => ({ text, href })),
@@ -74,6 +95,7 @@ export const footerData = {
       title: '사이트',
       links: [
         { text: '미니게임', href: getPermalink('/games') },
+        { text: '업무 도구 모음 ↗', href: 'https://datatool.zinnote.kr/tools/' },
         { text: '소개', href: getPermalink('/about') },
         { text: 'RSS 구독', href: getAsset('/rss.xml') },
       ],
