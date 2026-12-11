@@ -24,6 +24,62 @@
   --font-serif: var(--aw-font-serif, ui-serif), ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
   --font-heading: var(--aw-font-heading, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
 
+  /* 템플릿의 보라·분홍 계열을 잉크 파랑 한 가지로 통일 */
+  --color-indigo-50: #eef2fa;
+  --color-indigo-100: #dce4f4;
+  --color-indigo-200: #b9c8e8;
+  --color-indigo-300: #8fa6d8;
+  --color-indigo-400: #5f7fc4;
+  --color-indigo-500: #3d61b0;
+  --color-indigo-600: #2a4ba0;
+  --color-indigo-700: #223d85;
+  --color-indigo-800: #1c3169;
+  --color-indigo-900: #172852;
+  --color-indigo-950: #0f1a36;
+  --color-violet-50: #eef2fa;
+  --color-violet-100: #dce4f4;
+  --color-violet-200: #b9c8e8;
+  --color-violet-300: #8fa6d8;
+  --color-violet-400: #5f7fc4;
+  --color-violet-500: #3d61b0;
+  --color-violet-600: #2a4ba0;
+  --color-violet-700: #223d85;
+  --color-violet-800: #1c3169;
+  --color-violet-900: #172852;
+  --color-violet-950: #0f1a36;
+  --color-pink-50: #eef2fa;
+  --color-pink-100: #dce4f4;
+  --color-pink-200: #b9c8e8;
+  --color-pink-300: #8fa6d8;
+  --color-pink-400: #5f7fc4;
+  --color-pink-500: #3d61b0;
+  --color-pink-600: #2a4ba0;
+  --color-pink-700: #223d85;
+  --color-pink-800: #1c3169;
+  --color-pink-900: #172852;
+  --color-pink-950: #0f1a36;
+  --color-sky-50: #eef2fa;
+  --color-sky-100: #dce4f4;
+  --color-sky-200: #b9c8e8;
+  --color-sky-300: #8fa6d8;
+  --color-sky-400: #5f7fc4;
+  --color-sky-500: #3d61b0;
+  --color-sky-600: #2a4ba0;
+  --color-sky-700: #223d85;
+  --color-sky-800: #1c3169;
+  --color-sky-900: #172852;
+  --color-sky-950: #0f1a36;
+
+  --color-rule: var(--aw-color-rule);
+  --color-card: var(--aw-color-card);
+  --color-hl: var(--aw-color-hl);
+  --font-mono: var(--aw-font-mono), ui-monospace, monospace;
+
+  /* 둥근 모서리는 노트 카드처럼 작게 */
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.75rem;
+
   --animate-fade: fadeInUp 0.5s both;
 
   @keyframes fadeInUp {
@@ -55,11 +111,11 @@
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center rounded-full border-gray-400 border bg-transparent font-medium text-center text-base text-page leading-snug transition py-3.5 px-6 md:px-8 ease-in duration-200 focus:ring-blue-500 focus:ring-offset-blue-200 focus:ring-2 focus:ring-offset-2 hover:bg-gray-100 hover:border-gray-600 dark:text-slate-300 dark:border-slate-500 dark:hover:bg-slate-800 dark:hover:border-slate-800 cursor-pointer;
+  @apply inline-flex items-center justify-center rounded-md border-gray-400 border bg-transparent font-medium text-center text-base text-page leading-snug transition py-3.5 px-6 md:px-8 ease-in duration-200 focus:ring-blue-500 focus:ring-offset-blue-200 focus:ring-2 focus:ring-offset-2 hover:bg-gray-100 hover:border-gray-600 dark:text-slate-300 dark:border-slate-500 dark:hover:bg-slate-800 dark:hover:border-slate-800 cursor-pointer;
 }
 
 @utility btn-primary {
-  @apply btn font-semibold bg-primary text-white border-primary hover:bg-secondary hover:border-secondary hover:text-white dark:text-white dark:bg-primary dark:border-primary dark:hover:border-secondary dark:hover:bg-secondary;
+  @apply btn font-semibold bg-primary text-white border-primary hover:bg-secondary hover:border-secondary hover:text-white dark:text-slate-950 dark:hover:text-slate-950 dark:bg-primary dark:border-primary dark:hover:border-secondary dark:hover:bg-secondary;
 }
 
 @utility btn-secondary {
@@ -73,7 +129,7 @@
 /* Sticky header: solid page background on phones, translucent page background with blur on desktop. */
 #header.scroll > div:first-child {
   @apply bg-page lg:backdrop-blur-md;
-  box-shadow: 0 0.375rem 1.5rem 0 rgb(140 152 164 / 13%);
+  box-shadow: 0 1px 0 var(--aw-color-rule);
 }
 @media (width >= 64rem) {
   #header.scroll > div:first-child {
@@ -156,4 +212,60 @@
   max-height: 640px;
   width: auto;
   margin-inline: auto;
+}
+
+/* ── 작업 노트 디자인 ───────────────────────────── */
+
+/* 형광펜: 글자 아래쪽 절반만 칠함 */
+@utility hl {
+  background-image: linear-gradient(transparent 55%, var(--aw-color-hl) 55%);
+  padding: 0 0.1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 모눈종이 배경 (히어로 등) */
+@utility bg-grid {
+  background-image:
+    linear-gradient(var(--aw-color-rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--aw-color-rule) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* 노트 카드: 흰 종이 + 가는 테두리, 올리면 잉크색 테두리와 납작한 그림자 */
+@utility note-card {
+  background-color: var(--aw-color-card);
+  border: 1px solid var(--aw-color-rule);
+  border-radius: 0.5rem;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+  &:hover {
+    border-color: var(--aw-color-text-heading);
+    box-shadow: 3px 3px 0 var(--aw-color-text-heading);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--aw-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-card {
+    transition: none;
+  }
+}
+
+/* 본문 링크: 잉크 밑줄, 올리면 형광펜 */
+.prose a:not([class]) {
+  text-decoration-color: var(--aw-color-primary);
+  text-underline-offset: 3px;
+}
+.prose a:not([class]):hover {
+  background-image: linear-gradient(transparent 55%, var(--aw-color-hl) 55%);
+}
+
+/* 제목용 명조는 굵기를 한 단계 낮춰야 덜 답답함 */
+.font-heading {
+  letter-spacing: -0.01em;
 }
