@@ -58,10 +58,11 @@ export default defineConfig({
   },
 
   integrations: [
-    // Leave out pages that carry noindex (tag pages, blog list page 2+), so the
-    // sitemap only lists pages we want in search results.
+    // Leave out pages that carry noindex (tag pages, category pages, mini games,
+    // blog list page 2+), so the sitemap only lists pages we want in search results.
     sitemap({
-      filter: (page) => !/\/tag\//.test(page) && !/\/blog\/\d+\/?$/.test(page),
+      filter: (page) =>
+        !/\/(tag|category)\//.test(page) && !/\/games(\/|$)/.test(page) && !/\/blog\/\d+\/?$/.test(page),
       serialize(item) {
         const p = new URL(item.url).pathname.replace(/\/+$/, '');
         const post = postDates.get(p.slice(1));

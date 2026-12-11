@@ -46,7 +46,7 @@ const schema = [
 ];
 ---
 
-<Layout metadata={{ title, description }}>
+<Layout metadata={{ title, description, robots: { index: false, follow: true } }}>
   <StructuredData slot="head" schema={schema} />
   <Breadcrumbs
     bar
