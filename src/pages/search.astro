@@ -1,0 +1,83 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
+import { getPermalink } from '~/utils/permalinks';
+
+// 사이트 검색. 색인은 빌드 후 `pagefind --site dist` 가 만든다 (글 본문 + 미니게임 페이지).
+const metadata = {
+  title: '사이트 검색',
+  description: 'ZIN 노트의 IT 글, 게임 개발기, 미니게임을 검색합니다.',
+  // 검색 결과 페이지는 검색엔진 색인에서 뺀다.
+  robots: { index: false, follow: true },
+};
+---
+
+<Layout metadata={metadata}>
+  <Breadcrumbs bar items={[{ text: '홈', href: getPermalink('/') }, { text: '검색' }]} />
+  <section class="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6">
+    <h1 class="font-heading text-3xl font-bold leading-tight tracking-tight text-heading md:text-4xl dark:text-white">
+      사이트 검색
+    </h1>
+    <p class="mt-3 text-muted dark:text-slate-400">
+      찾는 오류 메시지나 기능 이름을 넣어 보세요. 예: 소리 안 남, 배터리, 카카오톡, 타자 연습
+    </p>
+    <div id="site-search" class="mt-6"></div>
+    <noscript><p class="mt-6">검색은 자바스크립트가 켜져 있어야 동작합니다.</p></noscript>
+  </section>
+
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" slot="head" />
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    (function () {
+      function start() {
+        if (!window.PagefindUI || document.querySelector('#site-search .pagefind-ui')) return;
+        const ui = new window.PagefindUI({
+          element: '#site-search',
+          showSubResults: true,
+          showImages: false,
+          resetStyles: false,
+          translations: {
+            placeholder: '검색어 입력',
+            clear_search: '지우기',
+            load_more: '결과 더 보기',
+            search_label: '사이트 검색',
+            zero_results: '[SEARCH_TERM]에 맞는 글이 없어요. 다른 낱말로 찾아보세요.',
+            many_results: '[SEARCH_TERM] 검색 결과 [COUNT]개',
+            one_result: '[SEARCH_TERM] 검색 결과 [COUNT]개',
+            searching: '[SEARCH_TERM] 찾는 중…',
+          },
+        });
+        const q = new URLSearchParams(location.search).get('q');
+        if (q) ui.triggerSearch(q);
+        const input = document.querySelector('#site-search input');
+        if (input && !q) input.focus();
+      }
+      start();
+      document.addEventListener('astro:page-load', start);
+    })();
+  </script>
+</Layout>
+
+<style is:global>
+  #site-search {
+    --pagefind-ui-scale: 0.9;
+    --pagefind-ui-primary: #2a4ba0;
+    --pagefind-ui-text: #1e293b;
+    --pagefind-ui-background: #ffffff;
+    --pagefind-ui-border: #cbd5e1;
+    --pagefind-ui-tag: #eef2ff;
+    --pagefind-ui-border-radius: 12px;
+    --pagefind-ui-font: inherit;
+  }
+  .dark #site-search {
+    --pagefind-ui-primary: #a5b4fc;
+    --pagefind-ui-text: #e2e8f0;
+    --pagefind-ui-background: #0f172a;
+    --pagefind-ui-border: #334155;
+    --pagefind-ui-tag: #1e293b;
+  }
+  #site-search mark {
+    background: #ffe45c;
+    color: #1e293b;
+  }
+</style>

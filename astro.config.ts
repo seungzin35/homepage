@@ -62,7 +62,10 @@ export default defineConfig({
     // blog list page 2+), so the sitemap only lists pages we want in search results.
     sitemap({
       filter: (page) =>
-        !/\/(tag|category)\//.test(page) && !/\/games(\/|$)/.test(page) && !/\/blog\/\d+\/?$/.test(page),
+        !/\/(tag|category)\//.test(page) &&
+        !/\/games(\/|$)/.test(page) &&
+        !/\/blog\/\d+\/?$/.test(page) &&
+        !/\/search\/?$/.test(page),
       serialize(item) {
         const p = new URL(item.url).pathname.replace(/\/+$/, '');
         const post = postDates.get(p.slice(1));

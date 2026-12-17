@@ -1,0 +1,264 @@
+---
+import GameLayout from '~/components/games/GameLayout.astro';
+
+const faqs = [
+  {
+    q: '색깔은 무슨 뜻인가요?',
+    a: '초록은 그 자리 글자가 정답과 똑같다는 뜻, 노랑은 글자는 정답에 있지만 자리가 다르다는 뜻, 회색은 정답에 없는 글자예요.',
+  },
+  {
+    q: '글자 아래 ㄱ·ㅏ·ㄴ 표시는 뭔가요?',
+    a: '같은 자리 정답 글자와 첫 자음·모음·받침 중 맞는 부분에 밑줄을 긋고 진하게 보여 줘요. 예를 들어 정답이 "사과"인데 "사고"를 넣으면 첫 글자는 초록, 둘째 글자 "고"는 첫 자음 ㄱ이 맞아서 ㄱ에 밑줄이 그어집니다. 받침 자리의 점(·)은 받침이 없다는 뜻이에요.',
+  },
+  {
+    q: '오늘의 문제는 언제 바뀌나요?',
+    a: '한국 시간 자정마다 바뀌고, 하루 종일 누구나 같은 문제를 풀어요. 더 하고 싶으면 "연습 문제"를 누르면 무작위 단어가 나옵니다.',
+  },
+  {
+    q: '아무 두 글자나 넣어도 되나요?',
+    a: '네. 사전에 있는 낱말인지는 따지지 않아요. 대신 한글 완성 글자 두 개(예: 사과)만 받습니다.',
+  },
+];
+---
+
+<GameLayout
+  slug="word-guess"
+  title="두 글자 단어 추리 — 주제 힌트로 맞히는 한글 낱말 게임"
+  description="주제 힌트를 보고 두 글자 낱말을 6번 안에 맞히는 무료 한글 단어 게임. 글자 색과 자음·모음 힌트로 범위를 좁혀요. 매일 새 문제, 연습 문제 무제한."
+  heading="🔤 두 글자 단어 추리"
+  lead="주제 힌트를 보고 두 글자 낱말을 넣으세요. 6번 안에 맞히면 성공이에요."
+  faqs={faqs}
+>
+  <div slot="game">
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" class="mg-btn" id="wg-daily" aria-pressed="true">📅 오늘의 문제</button>
+      <button type="button" class="mg-btn" id="wg-practice" aria-pressed="false">🎲 연습 문제</button>
+      <span class="ml-auto text-sm text-muted dark:text-slate-400">
+        연속 성공 <strong id="wg-streak" class="text-heading dark:text-white">0</strong>
+      </span>
+    </div>
+    <p class="mt-4 text-lg">
+      주제: <span id="wg-topic" class="hl font-bold"></span>
+      <span id="wg-hint" class="ml-2 text-muted dark:text-slate-400"></span>
+    </p>
+    <div id="wg-rows" class="mx-auto mt-3 grid max-w-xs gap-2" aria-live="polite"></div>
+    <form id="wg-form" class="mx-auto mt-4 flex max-w-xs gap-2" autocomplete="off">
+      <input
+        id="wg-input"
+        class="mg-input text-center"
+        style="font-size:1.6rem"
+        maxlength="2"
+        inputmode="text"
+        lang="ko"
+        placeholder="두 글자"
+        aria-label="두 글자 낱말 입력"
+      />
+      <button type="submit" class="mg-btn mg-primary shrink-0">확인</button>
+    </form>
+    <div class="mx-auto mt-2 flex max-w-xs justify-between text-sm">
+      <button type="button" class="text-primary underline dark:text-indigo-300" id="wg-chosung">초성 힌트 보기</button>
+      <span id="wg-msg" class="font-semibold"></span>
+    </div>
+  </div>
+
+  <h2>하는 방법</h2>
+  <ol>
+    <li>위에 나온 <strong>주제</strong>(과일, 동물, 음식 등)에 맞는 두 글자 낱말을 생각해 넣습니다.</li>
+    <li>넣을 때마다 글자 칸 색이 바뀌어요. 초록은 자리까지 맞음, 노랑은 글자는 있는데 자리가 다름, 회색은 없음.</li>
+    <li>글자 아래 작은 자모 표시로 첫 자음·모음·받침 중 맞은 부분을 알려 줘요. 밑줄 그어진 것이 맞은 부분입니다.</li>
+    <li>6번 안에 맞히면 성공. 너무 어려우면 <strong>초성 힌트</strong>를 눌러 보세요.</li>
+  </ol>
+
+  <h2>잘 맞히는 요령</h2>
+  <ul>
+    <li><strong>첫 판은 흔한 모음으로.</strong> ㅏ·ㅗ·ㅣ가 들어간 낱말을 먼저 넣으면 모음 힌트를 빨리 얻어요.</li>
+    <li><strong>받침 표시를 놓치지 마세요.</strong> 받침이 맞았다고 나오면 받침 있는 글자로 좁혀집니다.</li>
+    <li><strong>주제 안에서 떠올리기.</strong> 주제와 상관없는 낱말을 넣어도 되지만, 정답은 늘 주제 안에 있어요.</li>
+  </ul>
+  <p>초성만 보고 낱말을 맞히는 <a href="/games/chosung">초성 퀴즈</a>도 함께 해 보세요.</p>
+</GameLayout>
+
+<script>
+  import { chosungTopics } from '~/data/chosung';
+
+  // 정답 후보: 초성 퀴즈 낱말 중 두 글자 + 이 게임용 추가 낱말
+  const EXTRA: Record<string, string[]> = {
+    animal: ['고래', '상어', '오리', '거북', '판다', '수달', '표범', '사슴', '낙타', '참새', '독수리'],
+    food: ['김치', '피자', '국수', '갈비', '족발', '우동', '초밥', '짜장', '짬뽕', '수제비'],
+    thing: [
+      '가방',
+      '시계',
+      '안경',
+      '우산',
+      '의자',
+      '연필',
+      '거울',
+      '모자',
+      '장갑',
+      '신발',
+      '책상',
+      '이불',
+      '베개',
+      '수건',
+    ],
+  };
+  const NAMES: Record<string, string> = { thing: '물건' };
+  const pool: Array<{ word: string; topic: string }> = [];
+  for (const t of chosungTopics) {
+    for (const w of [...t.words, ...(EXTRA[t.id] ?? [])]) {
+      if (/^[가-힣]{2}$/.test(w) && !pool.some((p) => p.word === w)) pool.push({ word: w, topic: t.name });
+    }
+  }
+  for (const [id, words] of Object.entries(EXTRA)) {
+    if (chosungTopics.some((t) => t.id === id)) continue;
+    for (const w of words) if (/^[가-힣]{2}$/.test(w)) pool.push({ word: w, topic: NAMES[id] ?? id });
+  }
+
+  const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  const JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+  const JONG = ['', ...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+  const split = (ch: string) => {
+    const c = ch.charCodeAt(0) - 0xac00;
+    return [Math.floor(c / 588), Math.floor((c % 588) / 28), c % 28];
+  };
+
+  const MAX = 6;
+  const KEY = 'zin-wordguess-v1';
+  const $ = (id: string) => document.getElementById(id)!;
+  const rowsEl = $('wg-rows');
+  const input = $('wg-input') as HTMLInputElement;
+  const msg = $('wg-msg');
+  const hintEl = $('wg-hint');
+
+  type Save = { streak: number; daily?: { day: string; guesses: string[] } };
+  let save: Save = { streak: 0 };
+  try {
+    save = { streak: 0, ...JSON.parse(localStorage.getItem(KEY) || '{}') };
+  } catch {
+    /* 무시 */
+  }
+  const persist = () => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(save));
+    } catch {
+      /* 무시 */
+    }
+  };
+
+  const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  // 날짜로 고르는 오늘의 문제 (같은 날이면 누구나 같은 낱말)
+  function dailyIndex(day: string) {
+    let h = 2166136261;
+    for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    return (h >>> 0) % pool.length;
+  }
+
+  let mode: 'daily' | 'practice' = 'daily';
+  let answer = pool[0];
+  let guesses: string[] = [];
+  let done = false;
+
+  function render() {
+    $('wg-topic').textContent = answer.topic;
+    $('wg-streak').textContent = String(save.streak);
+    rowsEl.innerHTML = '';
+    for (let r = 0; r < MAX; r++) {
+      const g = guesses[r];
+      const row = document.createElement('div');
+      row.className = 'grid grid-cols-2 gap-2';
+      for (let i = 0; i < 2; i++) {
+        const cell = document.createElement('div');
+        cell.className =
+          'flex h-20 flex-col items-center justify-center rounded-xl border-2 text-3xl font-black border-gray-200 dark:border-slate-700';
+        if (g) {
+          const ch = g[i];
+          const exact = ch === answer.word[i];
+          const near = !exact && answer.word.includes(ch);
+          cell.style.background = exact ? '#16a34a' : near ? '#eab308' : '#94a3b8';
+          cell.style.borderColor = 'transparent';
+          cell.style.color = '#fff';
+          const big = document.createElement('span');
+          big.textContent = ch;
+          const parts = split(ch);
+          const target = split(answer.word[i]);
+          const small = document.createElement('span');
+          small.className = 'mt-1 text-sm font-bold tracking-widest';
+          [CHO[parts[0]], JUNG[parts[1]], JONG[parts[2]] || '·'].forEach((j, k) => {
+            const s = document.createElement('span');
+            s.textContent = j;
+            s.style.opacity = parts[k] === target[k] ? '1' : '0.6';
+            if (parts[k] === target[k]) s.style.textDecoration = 'underline';
+            small.appendChild(s);
+          });
+          cell.append(big, small);
+          cell.setAttribute('aria-label', `${ch}: ${exact ? '자리까지 맞음' : near ? '다른 자리에 있음' : '없음'}`);
+        }
+        row.appendChild(cell);
+      }
+      rowsEl.appendChild(row);
+    }
+    input.disabled = done;
+  }
+
+  function load(m: 'daily' | 'practice') {
+    mode = m;
+    $('wg-daily').setAttribute('aria-pressed', String(m === 'daily'));
+    $('wg-practice').setAttribute('aria-pressed', String(m === 'practice'));
+    hintEl.textContent = '';
+    msg.textContent = '';
+    if (m === 'daily') {
+      answer = pool[dailyIndex(today)];
+      guesses = save.daily?.day === today ? [...save.daily.guesses] : [];
+    } else {
+      let next = answer;
+      while (next === answer) next = pool[Math.floor(Math.random() * pool.length)];
+      answer = next;
+      guesses = [];
+    }
+    done = guesses.includes(answer.word) || guesses.length >= MAX;
+    if (done) finishText();
+    render();
+    if (!done) input.focus({ preventScroll: true });
+  }
+
+  function finishText() {
+    const ok = guesses.includes(answer.word);
+    msg.textContent = ok ? `🎉 ${guesses.length}번 만에 정답!` : `정답은 "${answer.word}"`;
+    msg.style.color = ok ? '#16a34a' : '#dc2626';
+  }
+
+  function submit() {
+    if (done) return;
+    const g = input.value.trim();
+    if (!/^[가-힣]{2}$/.test(g)) {
+      msg.textContent = '완성된 한글 두 글자를 넣어 주세요';
+      msg.style.color = '#dc2626';
+      return;
+    }
+    guesses.push(g);
+    input.value = '';
+    msg.textContent = '';
+    done = g === answer.word || guesses.length >= MAX;
+    if (done) {
+      const ok = g === answer.word;
+      save.streak = ok ? save.streak + 1 : 0;
+      finishText();
+    }
+    if (mode === 'daily') save.daily = { day: today, guesses };
+    persist();
+    render();
+    if (!done) input.focus({ preventScroll: true });
+  }
+
+  $('wg-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    submit();
+  });
+  $('wg-daily').addEventListener('click', () => load('daily'));
+  $('wg-practice').addEventListener('click', () => load('practice'));
+  $('wg-chosung').addEventListener('click', () => {
+    hintEl.textContent = '초성: ' + [...answer.word].map((c) => CHO[split(c)[0]]).join('');
+  });
+
+  load('daily');
+</script>

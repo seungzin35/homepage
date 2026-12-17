@@ -23,6 +23,16 @@ const metadata = {
       설치도 가입도 없이 바로 하는 무료 게임 {miniGames.length}가지예요. 휴대폰과 PC 모두 되고, 최고 기록은 내
       브라우저에 저장돼요.
     </p>
+    <a
+      href={getPermalink('/holidays-2027')}
+      class="note-card mt-5 flex items-center gap-3 p-4 hover:border-primary dark:hover:border-indigo-400"
+    >
+      <span class="text-3xl" aria-hidden="true">📅</span>
+      <span>
+        <span class="block font-bold text-heading dark:text-white">2027년 공휴일·연휴 계산기</span>
+        <span class="block text-sm text-muted dark:text-slate-400">대체공휴일 7일, 연차 하루로 5일 쉬는 조합까지</span>
+      </span>
+    </a>
     <nav class="mt-5 flex flex-wrap gap-2" aria-label="게임 종류">
       {
         miniGameGroups.map((group) => (

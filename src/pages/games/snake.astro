@@ -1,0 +1,321 @@
+---
+import GameLayout from '~/components/games/GameLayout.astro';
+
+const faqs = [
+  {
+    q: '휴대폰에서는 어떻게 움직이나요?',
+    a: '게임판을 원하는 방향으로 쓸어 넘기거나, 아래 화살표 버튼을 누르면 됩니다. 버튼은 엄지로 누르기 좋게 크게 만들었어요.',
+  },
+  {
+    q: '점점 빨라지나요?',
+    a: '네. 먹이를 하나 먹을 때마다 조금씩 빨라지고, 일정 속도에서 더 이상 빨라지지 않아요. 처음 속도는 쉬움·보통·빠름 중에서 고를 수 있습니다.',
+  },
+  {
+    q: '바로 반대 방향으로 돌면 어떻게 되나요?',
+    a: '자기 몸에 바로 부딪히지 않도록 정반대 방향 입력은 무시합니다. 대신 빠르게 두 번 꺾으면(예: 위 → 왼쪽) U턴할 수 있어요.',
+  },
+  {
+    q: '최고 점수는 어디에 저장되나요?',
+    a: '속도별 최고 점수가 지금 쓰는 브라우저에만 저장됩니다. 서버로 보내지 않아요.',
+  },
+];
+---
+
+<GameLayout
+  slug="snake"
+  title="뱀 게임 무료 — 먹이 먹고 길어지는 스네이크 (휴대폰 OK)"
+  description="방향키나 손가락으로 뱀을 움직여 먹이를 먹고 길어지는 무료 뱀 게임(스네이크). 벽이나 내 몸에 부딪히면 끝. 속도 3단계, 최고 점수 저장, 휴대폰은 쓸어 넘기기로 조작해요."
+  heading="🐍 뱀 게임"
+  lead="먹이(빨간 점)를 먹을수록 뱀이 길어지고 빨라져요. 벽이나 내 몸에 부딪히면 끝입니다."
+  faqs={faqs}
+>
+  <div slot="game" class="select-none">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-sm font-semibold text-muted dark:text-slate-400">속도</span>
+      <button type="button" class="mg-btn sn-speed" data-ms="170">쉬움</button>
+      <button type="button" class="mg-btn sn-speed" data-ms="130" aria-pressed="true">보통</button>
+      <button type="button" class="mg-btn sn-speed" data-ms="95">빠름</button>
+      <span class="ml-auto text-lg font-bold text-heading dark:text-white">
+        점수 <span id="sn-score">0</span>
+        <span class="ml-2 text-sm font-medium text-muted dark:text-slate-400">최고 <span id="sn-best">0</span></span>
+      </span>
+    </div>
+    <div class="relative mx-auto mt-3 w-full max-w-md">
+      <canvas
+        id="sn-board"
+        width="400"
+        height="400"
+        class="block aspect-square w-full rounded-2xl border-2 border-indigo-200 dark:border-slate-700"
+        style="touch-action: none; background:#f8fafc"
+        aria-label="뱀 게임판"></canvas>
+      <button
+        type="button"
+        id="sn-overlay"
+        class="absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-slate-900/60 text-white"
+      >
+        <span id="sn-title" class="text-3xl font-black">🐍 시작</span>
+        <span id="sn-sub" class="mt-2 text-base opacity-90">눌러서 시작 · 방향키 또는 쓸어 넘기기</span>
+      </button>
+    </div>
+    <div class="mx-auto mt-4 grid max-w-[15rem] grid-cols-3 gap-2" aria-label="방향 버튼">
+      <span></span>
+      <button type="button" class="mg-key sn-dir" data-d="up" aria-label="위">▲</button>
+      <span></span>
+      <button type="button" class="mg-key sn-dir" data-d="left" aria-label="왼쪽">◀</button>
+      <button type="button" class="mg-key" id="sn-pause" aria-label="일시정지">⏸</button>
+      <button type="button" class="mg-key sn-dir" data-d="right" aria-label="오른쪽">▶</button>
+      <span></span>
+      <button type="button" class="mg-key sn-dir" data-d="down" aria-label="아래">▼</button>
+      <span></span>
+    </div>
+  </div>
+
+  <h2>하는 방법</h2>
+  <ol>
+    <li>게임판을 누르면 시작합니다. 뱀은 멈추지 않고 계속 앞으로 가요.</li>
+    <li>
+      PC는 <kbd>방향키</kbd>나 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, 휴대폰은 게임판을 쓸어 넘기거나 아래
+      버튼으로 방향을 바꿉니다.
+    </li>
+    <li>빨간 먹이를 먹으면 1점, 몸이 한 칸 길어지고 조금 빨라져요.</li>
+    <li>벽이나 내 몸에 부딪히면 끝. <kbd>스페이스바</kbd>나 ⏸ 버튼으로 잠깐 멈출 수 있어요.</li>
+  </ol>
+
+  <h2>오래 살아남는 요령</h2>
+  <ul>
+    <li><strong>가장자리를 따라 돌기.</strong> 몸이 길어지면 가운데에서 꺾기보다 벽을 따라 크게 도는 편이 안전해요.</li>
+    <li><strong>먹이로 바로 달려들지 않기.</strong> 먹은 다음 빠져나갈 길이 있는지 먼저 보세요.</li>
+    <li><strong>몸으로 방을 만들지 않기.</strong> 꼬리가 지나갈 공간을 남겨 두면 갇히지 않습니다.</li>
+  </ul>
+  <p>
+    짧게 한 판 더 하고 싶다면 <a href="/games/dodge">암기 피하기</a>나 <a href="/games/reaction">반응속도 테스트</a>도
+    있어요.
+  </p>
+</GameLayout>
+
+<script>
+  const N = 20;
+  const KEY = 'zin-snake-v1';
+  const $ = (id: string) => document.getElementById(id)!;
+  const canvas = $('sn-board') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+  const overlay = $('sn-overlay');
+  const titleEl = $('sn-title');
+  const subEl = $('sn-sub');
+  const scoreEl = $('sn-score');
+  const bestEl = $('sn-best');
+
+  type P = { x: number; y: number };
+  type Dir = 'up' | 'down' | 'left' | 'right';
+  const V: Record<Dir, P> = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
+  const OPP: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' };
+
+  let startMs = 130;
+  let snake: P[] = [];
+  let dir: Dir = 'right';
+  let queue: Dir[] = [];
+  let food: P = { x: 0, y: 0 };
+  let score = 0;
+  let stepMs = startMs;
+  let timer = 0;
+  let state: 'idle' | 'run' | 'pause' | 'over' = 'idle';
+  let bests: Record<string, number> = {};
+  try {
+    bests = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
+  } catch {
+    bests = {};
+  }
+  const showBest = () => (bestEl.textContent = String(bests[startMs] || 0));
+
+  function placeFood() {
+    const free: P[] = [];
+    for (let y = 0; y < N; y++)
+      for (let x = 0; x < N; x++) if (!snake.some((s) => s.x === x && s.y === y)) free.push({ x, y });
+    food = free[Math.floor(Math.random() * free.length)] ?? { x: -1, y: -1 };
+  }
+
+  function reset() {
+    snake = [
+      { x: 7, y: 10 },
+      { x: 6, y: 10 },
+      { x: 5, y: 10 },
+    ];
+    dir = 'right';
+    queue = [];
+    score = 0;
+    stepMs = startMs;
+    scoreEl.textContent = '0';
+    placeFood();
+    draw();
+  }
+
+  function draw() {
+    const c = canvas.width / N;
+    const dark = document.documentElement.classList.contains('dark');
+    ctx.fillStyle = dark ? '#0f172a' : '#f8fafc';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = dark ? '#1e293b' : '#eef2ff';
+    for (let y = 0; y < N; y++) for (let x = (y % 2) as number; x < N; x += 2) ctx.fillRect(x * c, y * c, c, c);
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(food.x * c + c / 2, food.y * c + c / 2, c * 0.38, 0, Math.PI * 2);
+    ctx.fill();
+    snake.forEach((s, i) => {
+      ctx.fillStyle = i === 0 ? '#2a4ba0' : dark ? '#818cf8' : '#6366f1';
+      const pad = i === 0 ? 1 : 2;
+      ctx.fillRect(s.x * c + pad, s.y * c + pad, c - pad * 2, c - pad * 2);
+    });
+    const h = snake[0];
+    if (h) {
+      ctx.fillStyle = '#fff';
+      const v = V[dir];
+      const ex = h.x * c + c / 2 + v.x * c * 0.18;
+      const ey = h.y * c + c / 2 + v.y * c * 0.18;
+      ctx.beginPath();
+      ctx.arc(ex - v.y * c * 0.18, ey - v.x * c * 0.18, c * 0.1, 0, Math.PI * 2);
+      ctx.arc(ex + v.y * c * 0.18, ey + v.x * c * 0.18, c * 0.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function step() {
+    const nd = queue.shift();
+    if (nd) dir = nd;
+    const v = V[dir];
+    const head = { x: snake[0].x + v.x, y: snake[0].y + v.y };
+    const eating = head.x === food.x && head.y === food.y;
+    const body = eating ? snake : snake.slice(0, -1);
+    if (head.x < 0 || head.y < 0 || head.x >= N || head.y >= N || body.some((s) => s.x === head.x && s.y === head.y)) {
+      return gameOver();
+    }
+    snake.unshift(head);
+    if (eating) {
+      score++;
+      scoreEl.textContent = String(score);
+      stepMs = Math.max(60, stepMs - 3);
+      placeFood();
+    } else snake.pop();
+    draw();
+    timer = window.setTimeout(step, stepMs);
+  }
+
+  function show(t: string, s: string) {
+    titleEl.textContent = t;
+    subEl.textContent = s;
+    overlay.classList.remove('hidden');
+    overlay.style.display = 'flex';
+  }
+  function hide() {
+    overlay.style.display = 'none';
+  }
+
+  function gameOver() {
+    state = 'over';
+    const record = score > (bests[startMs] || 0);
+    if (record) {
+      bests[startMs] = score;
+      try {
+        localStorage.setItem(KEY, JSON.stringify(bests));
+      } catch {
+        /* 무시 */
+      }
+      showBest();
+    }
+    show(`${score}점`, `${record && score > 0 ? '🎉 최고 기록! ' : ''}눌러서 다시 하기`);
+  }
+
+  function start() {
+    reset();
+    state = 'run';
+    hide();
+    clearTimeout(timer);
+    timer = window.setTimeout(step, stepMs);
+  }
+  function togglePause() {
+    if (state === 'run') {
+      state = 'pause';
+      clearTimeout(timer);
+      show('⏸ 멈춤', '눌러서 계속하기');
+    } else if (state === 'pause') {
+      state = 'run';
+      hide();
+      timer = window.setTimeout(step, stepMs);
+    }
+  }
+
+  function turn(d: Dir) {
+    if (state === 'idle' || state === 'over') return start();
+    if (state !== 'run') return;
+    const last = queue[queue.length - 1] ?? dir;
+    if (d === last || d === OPP[last] || queue.length > 2) return;
+    queue.push(d);
+  }
+
+  overlay.addEventListener('click', () => (state === 'pause' ? togglePause() : start()));
+  $('sn-pause').addEventListener('click', togglePause);
+  document.querySelectorAll<HTMLButtonElement>('.sn-dir').forEach((b) =>
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      turn(b.dataset.d as Dir);
+    })
+  );
+  document.querySelectorAll<HTMLButtonElement>('.sn-speed').forEach((b) =>
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.sn-speed').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      startMs = Number(b.dataset.ms);
+      showBest();
+      if (state !== 'idle') {
+        clearTimeout(timer);
+        state = 'idle';
+        reset();
+        show('🐍 시작', '속도를 바꿨어요. 눌러서 시작');
+      }
+    })
+  );
+
+  const KEYS: Record<string, Dir> = {
+    ArrowUp: 'up',
+    ArrowDown: 'down',
+    ArrowLeft: 'left',
+    ArrowRight: 'right',
+    w: 'up',
+    s: 'down',
+    a: 'left',
+    d: 'right',
+    W: 'up',
+    S: 'down',
+    A: 'left',
+    D: 'right',
+  };
+  document.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    if (e.key === ' ') {
+      e.preventDefault();
+      if (state === 'run' || state === 'pause') togglePause();
+      else start();
+      return;
+    }
+    const d = KEYS[e.key];
+    if (d) {
+      e.preventDefault();
+      turn(d);
+    }
+  });
+
+  let sx = 0;
+  let sy = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    sx = e.clientX;
+    sy = e.clientY;
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    const dx = e.clientX - sx;
+    const dy = e.clientY - sy;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+    turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
+  });
+
+  showBest();
+  reset();
+</script>

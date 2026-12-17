@@ -220,4 +220,20 @@ export const miniGames: MiniGame[] = [
     tags: ['1분 게임', '무협'],
     group: 'solo',
   },
+  {
+    slug: 'snake',
+    name: '뱀 게임',
+    icon: '🐍',
+    summary: '먹이를 먹을수록 길어지고 빨라지는 뱀 게임. 방향키나 손가락으로 움직이고 속도 3단계.',
+    tags: ['클래식', '기록 도전'],
+    group: 'solo',
+  },
+  {
+    slug: 'word-guess',
+    name: '두 글자 단어 추리',
+    icon: '🔤',
+    summary: '주제 힌트와 글자 색, 자음·모음 힌트로 두 글자 낱말을 6번 안에 맞혀요. 매일 새 문제.',
+    tags: ['낱말 퍼즐', '매일 새 문제'],
+    group: 'brain',
+  },
 ];

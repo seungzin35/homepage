@@ -95,6 +95,8 @@ export const footerData = {
       title: '사이트',
       links: [
         { text: '미니게임', href: getPermalink('/games') },
+        { text: '2027 공휴일·연휴 계산기', href: getPermalink('/holidays-2027') },
+        { text: '사이트 검색', href: getPermalink('/search') },
         { text: '업무 도구 모음 ↗', href: 'https://datatool.zinnote.kr/tools/' },
         { text: '소개', href: getPermalink('/about') },
         { text: 'RSS 구독', href: getAsset('/rss.xml') },
