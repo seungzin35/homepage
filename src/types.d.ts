@@ -37,6 +37,9 @@ export interface Post {
   /** Rendered Astro component factory for the post body. */
   Content?: AstroComponentFactory;
 
+  /** First local image in the post body, used as the representative image when there is no cover. */
+  firstBodyImage?: string;
+
   /** Estimated reading time in minutes. */
   readingTime?: number;
 }

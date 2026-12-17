@@ -15,6 +15,7 @@ import {
   isBlogCategoryRouteEnabled,
 } from '~/utils/blog';
 import { findImage } from '~/utils/images';
+import { getImage } from 'astro:assets';
 import { truncateAtWord } from '~/utils/utils';
 import type { MetaData } from '~/types';
 import RelatedPosts from '~/components/blog/RelatedPosts.astro';
@@ -36,6 +37,8 @@ const { post } = Astro.props as Props;
 
 const url = getCanonical(getPermalink(post.permalink, 'post'));
 const image = (await findImage(post.image)) as ImageMetadata | string | undefined;
+// 커버가 없는 글은 본문 첫 이미지를 대표 이미지로 쓴다 (og:image, 구조화 데이터만. 화면 상단 커버는 그대로).
+const shareImage = image ?? ((await findImage(post.firstBodyImage)) as ImageMetadata | undefined | null) ?? undefined;
 
 const metadata = merge(
   {
@@ -55,15 +58,29 @@ const metadata = merge(
         ...(post.category ? { section: post.category.title } : {}),
         ...(post.tags?.length ? { tags: post.tags.map((tag) => tag.title) } : {}),
       },
-      ...(image
-        ? { images: [{ url: image, width: (image as ImageMetadata)?.width, height: (image as ImageMetadata)?.height }] }
+      ...(shareImage
+        ? {
+            images: [
+              {
+                url: shareImage,
+                width: (shareImage as ImageMetadata)?.width,
+                height: (shareImage as ImageMetadata)?.height,
+              },
+            ],
+          }
         : {}),
     },
   },
   { ...(post?.metadata ? { ...post.metadata, canonical: post.metadata?.canonical || url } : {}) }
 ) as MetaData;
 
-const imageUrl = typeof image === 'string' ? image : image?.src;
+const imageUrl =
+  typeof shareImage === 'string'
+    ? shareImage
+    : shareImage
+      ? (await getImage({ src: shareImage, width: Math.min(shareImage.width, 1200), format: 'jpg' })).src
+      : undefined;
+const siteUrl = String(SITE?.site ?? Astro.site).replace(/\/$/, '');
 
 // Article structured data. The breadcrumb trail below carries its own BreadcrumbList.
 const articleSchema = {
@@ -74,8 +91,11 @@ const articleSchema = {
   datePublished: post.publishDate.toISOString(),
   dateModified: (post.updateDate ?? post.publishDate).toISOString(),
   // 작성자: 글에 author 가 없으면 운영자(ZIN, 소개 페이지)로 표시
-  author: { '@type': 'Person', name: post.author ?? 'ZIN', url: new URL('/about', Astro.site).toString() },
-  publisher: { '@type': 'Organization', name: SITE?.name, url: SITE?.site },
+  inLanguage: 'ko',
+  author: post.author
+    ? { '@type': 'Person', name: post.author }
+    : { '@type': 'Person', '@id': `${siteUrl}/about#person`, name: 'ZIN', url: `${siteUrl}/about` },
+  publisher: { '@type': 'Organization', '@id': `${siteUrl}/#organization`, name: SITE?.name, url: SITE?.site },
   ...(imageUrl ? { image: imageUrl.startsWith('http') ? imageUrl : new URL(imageUrl, Astro.site).toString() } : {}),
   ...(post.category ? { articleSection: post.category.title } : {}),
   ...(post.tags?.length ? { keywords: post.tags.map((tag) => tag.title).join(', ') } : {}),

@@ -5,6 +5,8 @@ import Layout from '~/layouts/PageLayout.astro';
 import Button from '~/components/ui/Button.astro';
 import { categories } from '~/navigation';
 import { getBlogPermalink } from '~/utils/permalinks';
+import StructuredData from '~/components/common/StructuredData.astro';
+import { SITE } from 'astrowind:config';
 
 const metadata = {
   title: '소개',
@@ -12,6 +14,24 @@ const metadata = {
 };
 
 const email = 'seungzin@naver.com';
+
+// 소개 페이지 = 운영자 프로필 (블로그 글의 author 가 이 Person(@id)을 가리킨다)
+const siteUrl = String(SITE?.site).replace(/\/$/, '');
+const profileSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: `${siteUrl}/about`,
+  inLanguage: 'ko',
+  mainEntity: {
+    '@type': 'Person',
+    '@id': `${siteUrl}/about#person`,
+    name: 'ZIN',
+    url: `${siteUrl}/about`,
+    description: '자바 프로젝트를 주로 하던 개발자 출신. IT 문제 해결법과 직접 만드는 웹 게임 개발기를 기록합니다.',
+    knowsAbout: ['Java', '웹 개발', 'IT 문제 해결', '게임 개발'],
+    sameAs: ['https://zinnote.itch.io'],
+  },
+};
 
 const timeline = [
   {
@@ -38,6 +58,7 @@ const timeline = [
 ---
 
 <Layout metadata={metadata}>
+  <StructuredData slot="head" schema={profileSchema} />
   <section class="mx-auto max-w-3xl px-4 py-16 sm:px-6 md:py-24">
     <p class="mb-3 text-sm font-semibold tracking-wide text-primary dark:text-indigo-300">ABOUT</p>
     <h1 class="font-heading text-4xl font-bold leading-tight tracking-tight text-heading md:text-5xl dark:text-white">

@@ -40,8 +40,14 @@ const generatePermalink = async ({
     .join('/');
 };
 
+// 본문 마크다운에서 src/assets/images 아래 첫 이미지를 '~/assets/images/...' 형태로 찾는다.
+const findFirstBodyImage = (body?: string): string | undefined => {
+  const match = body?.match(/!\[[^\]]*\]\((?:\.\.\/)+assets\/images\/([^)\s]+)\)/);
+  return match ? `~/assets/images/${match[1]}` : undefined;
+};
+
 const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> => {
-  const { id, data } = post;
+  const { id, data, body } = post;
   const { Content, remarkPluginFrontmatter } = await render(post);
 
   const {
@@ -105,6 +111,9 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
     // or 'content' in case you consume from API
 
     readingTime: remarkPluginFrontmatter?.readingTime,
+
+    // 첫 본문 이미지 (커버 이미지가 없는 글의 대표 이미지: og:image, 구조화 데이터용)
+    firstBodyImage: findFirstBodyImage(body),
   };
 };
 

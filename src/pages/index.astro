@@ -56,6 +56,7 @@ const structuredData = [
     '@type': 'WebSite',
     '@id': `${SITE?.site}/#website`,
     name: SITE?.name,
+    alternateName: 'zinnote.kr',
     url: SITE?.site,
     inLanguage: I18N?.language,
     publisher: { '@id': organizationId },
@@ -67,7 +68,11 @@ const structuredData = [
     name: SITE?.name,
     url: SITE?.site,
     logo: new URL(favIconSvg.src, SITE?.site).toString(),
-    ...(METADATA?.twitter?.handle ? { sameAs: [`https://x.com/${METADATA.twitter.handle.replace(/^@/, '')}`] } : {}),
+    sameAs: [
+      // 운영자가 직접 운영하는 외부 프로필
+      'https://zinnote.itch.io',
+      ...(METADATA?.twitter?.handle ? [`https://x.com/${METADATA.twitter.handle.replace(/^@/, '')}`] : []),
+    ],
   },
 ];
 ---
