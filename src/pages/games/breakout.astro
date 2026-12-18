@@ -1,0 +1,328 @@
+---
+import GameLayout from '~/components/games/GameLayout.astro';
+
+const faqs = [
+  {
+    q: '휴대폰에서는 어떻게 하나요?',
+    a: '게임판 아무 곳이나 손가락으로 좌우로 끌면 받침대가 손가락을 따라가요. 처음 공은 화면을 한 번 눌러 쏩니다.',
+  },
+  {
+    q: '공이 튀는 방향은 어떻게 정해지나요?',
+    a: '받침대 가운데에 맞으면 거의 위로, 끝에 맞을수록 옆으로 비스듬히 튀어요. 끝으로 받아서 원하는 쪽 벽돌을 노릴 수 있습니다.',
+  },
+  {
+    q: '단계가 올라가면 뭐가 달라지나요?',
+    a: '벽돌을 모두 깨면 다음 단계로 넘어가요. 단계마다 공이 조금 빨라지고, 두 번 맞아야 깨지는 단단한 벽돌이 늘어납니다.',
+  },
+  {
+    q: '최고 점수는 어디에 저장되나요?',
+    a: '지금 쓰는 브라우저에만 저장됩니다. 서버로 보내지 않아요.',
+  },
+];
+---
+
+<GameLayout
+  slug="breakout"
+  title="벽돌깨기 게임 무료 — 공 튕겨서 벽돌 깨기 (휴대폰 OK)"
+  description="받침대로 공을 튕겨 벽돌을 모두 깨는 무료 벽돌깨기 게임. 마우스·방향키·손가락으로 조작하고, 단계가 오를수록 빨라져요. 목숨 3개, 최고 점수 저장."
+  heading="🧱 벽돌깨기"
+  lead="받침대로 공을 받아 튕기며 벽돌을 모두 깨세요. 공을 세 번 놓치면 끝이에요."
+  faqs={faqs}
+>
+  <div slot="game" class="select-none">
+    <div class="flex flex-wrap items-center gap-x-4 text-lg font-bold text-heading dark:text-white">
+      <span>점수 <span id="bo-score">0</span></span>
+      <span>단계 <span id="bo-level">1</span></span>
+      <span id="bo-lives" aria-label="남은 공">❤️❤️❤️</span>
+      <span class="ml-auto text-sm font-medium text-muted dark:text-slate-400">최고 <span id="bo-best">0</span></span>
+    </div>
+    <div class="relative mx-auto mt-3 w-full max-w-md">
+      <canvas
+        id="bo-board"
+        width="400"
+        height="520"
+        class="block w-full rounded-2xl border-2 border-indigo-200 dark:border-slate-700"
+        style="touch-action: none; aspect-ratio: 400 / 520"
+        aria-label="벽돌깨기 게임판"></canvas>
+      <button
+        type="button"
+        id="bo-overlay"
+        class="absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-slate-900/60 text-white"
+      >
+        <span id="bo-title" class="text-3xl font-black">🧱 시작</span>
+        <span id="bo-sub" class="mt-2 text-base opacity-90">눌러서 시작 · 마우스나 손가락으로 받침대 이동</span>
+      </button>
+    </div>
+  </div>
+
+  <h2>하는 방법</h2>
+  <ol>
+    <li>게임판을 눌러 시작하면 공이 받침대 위에 놓여요. 한 번 더 누르면(PC는 <kbd>스페이스바</kbd>) 공을 쏩니다.</li>
+    <li>마우스를 좌우로 움직이거나 <kbd>←</kbd><kbd>→</kbd>, 휴대폰은 손가락으로 끌어서 받침대를 옮겨요.</li>
+    <li>벽돌 하나에 10점. 진한 색 벽돌은 두 번 맞아야 깨지고 20점이에요.</li>
+    <li>공을 아래로 놓치면 목숨이 하나 줄고, 세 번 놓치면 끝납니다.</li>
+  </ol>
+
+  <h2>점수 잘 내는 요령</h2>
+  <ul>
+    <li><strong>받침대 끝으로 받기.</strong> 끝에 맞히면 공이 비스듬히 날아가 옆쪽 벽돌을 노릴 수 있어요.</li>
+    <li><strong>벽돌 뒤로 공 보내기.</strong> 한쪽 줄을 뚫어 공이 벽돌 위로 올라가면 혼자서 여러 개를 깹니다.</li>
+    <li><strong>공보다 받침대를 먼저.</strong> 공이 내려오는 자리를 미리 보고 받침대를 옮겨 두세요.</li>
+  </ul>
+  <p>다른 손맛 게임으로 <a href="/games/snake">뱀 게임</a>과 <a href="/games/dodge">암기 피하기</a>도 있어요.</p>
+</GameLayout>
+
+<script>
+  const W = 400;
+  const H = 520;
+  const KEY = 'zin-breakout-v1';
+  const $ = (id: string) => document.getElementById(id)!;
+  const canvas = $('bo-board') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+  const overlay = $('bo-overlay');
+  const COLS = 8;
+  const BW = 44;
+  const BH = 16;
+  const GAP = 4;
+  const LEFT = (W - (COLS * BW + (COLS - 1) * GAP)) / 2;
+  const COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#6366f1'];
+
+  type Brick = { x: number; y: number; hp: number; color: string };
+  let bricks: Brick[] = [];
+  let padX = W / 2;
+  const padW = 72;
+  const padY = H - 30;
+  const ball = { x: W / 2, y: padY - 8, vx: 0, vy: 0, r: 7 };
+  let stuck = true;
+  let score = 0;
+  let level = 1;
+  let lives = 3;
+  let state: 'idle' | 'run' | 'pause' | 'over' = 'idle';
+  let best = 0;
+  let last = 0;
+  const keys = { left: false, right: false };
+  try {
+    best = Number(localStorage.getItem(KEY)) || 0;
+  } catch {
+    /* 무시 */
+  }
+  $('bo-best').textContent = String(best);
+
+  function buildLevel() {
+    bricks = [];
+    const rows = Math.min(6, 3 + level);
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < COLS; c++) {
+        const hard = r < Math.min(rows - 1, level - 1);
+        bricks.push({
+          x: LEFT + c * (BW + GAP),
+          y: 50 + r * (BH + GAP),
+          hp: hard ? 2 : 1,
+          color: COLORS[r % COLORS.length],
+        });
+      }
+  }
+  function speed() {
+    return 300 + (level - 1) * 30;
+  }
+  function resetBall() {
+    stuck = true;
+    ball.x = padX;
+    ball.y = padY - ball.r - 1;
+    ball.vx = 0;
+    ball.vy = 0;
+  }
+  function launch() {
+    if (!stuck) return;
+    stuck = false;
+    const a = (-60 - Math.random() * 60) * (Math.PI / 180);
+    ball.vx = Math.cos(a) * speed();
+    ball.vy = Math.sin(a) * speed();
+  }
+  function hud() {
+    $('bo-score').textContent = String(score);
+    $('bo-level').textContent = String(level);
+    $('bo-lives').textContent = '❤️'.repeat(lives) + '🤍'.repeat(Math.max(0, 3 - lives));
+  }
+
+  function draw() {
+    const dark = document.documentElement.classList.contains('dark');
+    ctx.fillStyle = dark ? '#0f172a' : '#f8fafc';
+    ctx.fillRect(0, 0, W, H);
+    for (const b of bricks) {
+      ctx.globalAlpha = b.hp === 2 ? 1 : 0.75;
+      ctx.fillStyle = b.color;
+      ctx.fillRect(b.x, b.y, BW, BH);
+      if (b.hp === 2) {
+        ctx.strokeStyle = dark ? '#f8fafc' : '#1e293b';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(b.x + 1, b.y + 1, BW - 2, BH - 2);
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#2a4ba0';
+    ctx.fillRect(padX - padW / 2, padY, padW, 10);
+    ctx.fillStyle = dark ? '#fde047' : '#ef4444';
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function update(dt: number) {
+    if (keys.left) padX -= 420 * dt;
+    if (keys.right) padX += 420 * dt;
+    padX = Math.max(padW / 2, Math.min(W - padW / 2, padX));
+    if (stuck) {
+      ball.x = padX;
+      return;
+    }
+    // 빠른 공이 벽돌을 뚫지 않도록 잘게 나눠 움직인다
+    const steps = Math.ceil((Math.hypot(ball.vx, ball.vy) * dt) / 4);
+    for (let i = 0; i < steps; i++) {
+      ball.x += (ball.vx * dt) / steps;
+      ball.y += (ball.vy * dt) / steps;
+      if (ball.x < ball.r) {
+        ball.x = ball.r;
+        ball.vx = Math.abs(ball.vx);
+      }
+      if (ball.x > W - ball.r) {
+        ball.x = W - ball.r;
+        ball.vx = -Math.abs(ball.vx);
+      }
+      if (ball.y < ball.r) {
+        ball.y = ball.r;
+        ball.vy = Math.abs(ball.vy);
+      }
+      if (
+        ball.vy > 0 &&
+        ball.y + ball.r >= padY &&
+        ball.y < padY + 10 &&
+        Math.abs(ball.x - padX) <= padW / 2 + ball.r
+      ) {
+        const hit = Math.max(-1, Math.min(1, (ball.x - padX) / (padW / 2)));
+        const a = (-90 + hit * 60) * (Math.PI / 180);
+        const s = speed();
+        ball.vx = Math.cos(a) * s;
+        ball.vy = Math.sin(a) * s;
+        ball.y = padY - ball.r;
+      }
+      for (const b of bricks) {
+        if (b.hp <= 0) continue;
+        const cx = Math.max(b.x, Math.min(ball.x, b.x + BW));
+        const cy = Math.max(b.y, Math.min(ball.y, b.y + BH));
+        if ((ball.x - cx) ** 2 + (ball.y - cy) ** 2 > ball.r ** 2) continue;
+        const overX = Math.min(ball.x + ball.r - b.x, b.x + BW - (ball.x - ball.r));
+        const overY = Math.min(ball.y + ball.r - b.y, b.y + BH - (ball.y - ball.r));
+        if (overX < overY) ball.vx = -ball.vx;
+        else ball.vy = -ball.vy;
+        // 한 번 맞을 때마다 10점 (단단한 벽돌은 두 번이라 20점)
+        b.hp--;
+        score += 10;
+        hud();
+        break;
+      }
+      if (ball.y > H + ball.r) {
+        lives--;
+        hud();
+        if (lives <= 0) return gameOver();
+        resetBall();
+        return;
+      }
+    }
+    bricks = bricks.filter((b) => b.hp > 0);
+    if (!bricks.length) {
+      level++;
+      hud();
+      buildLevel();
+      resetBall();
+    }
+  }
+
+  function loop(t: number) {
+    if (state !== 'run') return;
+    const dt = Math.min(0.033, (t - last) / 1000 || 0);
+    last = t;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  function show(t: string, s: string) {
+    $('bo-title').textContent = t;
+    $('bo-sub').textContent = s;
+    overlay.style.display = 'flex';
+  }
+  function gameOver() {
+    state = 'over';
+    const record = score > best;
+    if (record) {
+      best = score;
+      $('bo-best').textContent = String(best);
+      try {
+        localStorage.setItem(KEY, String(best));
+      } catch {
+        /* 무시 */
+      }
+    }
+    draw();
+    show(`${score}점`, `${record && score > 0 ? '🎉 최고 기록! ' : ''}${level}단계까지 · 눌러서 다시`);
+  }
+  function start() {
+    score = 0;
+    level = 1;
+    lives = 3;
+    padX = W / 2;
+    buildLevel();
+    resetBall();
+    hud();
+    run();
+  }
+  function run() {
+    state = 'run';
+    overlay.style.display = 'none';
+    last = performance.now();
+    requestAnimationFrame(loop);
+  }
+  function pause() {
+    if (state === 'run') {
+      state = 'pause';
+      show('⏸ 멈춤', '눌러서 계속하기');
+    }
+  }
+
+  overlay.addEventListener('click', () => (state === 'pause' ? run() : start()));
+  const toBoard = (clientX: number) => {
+    const r = canvas.getBoundingClientRect();
+    return ((clientX - r.left) / r.width) * W;
+  };
+  canvas.addEventListener('pointermove', (e) => {
+    if (state === 'run') padX = toBoard(e.clientX);
+  });
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'run') return;
+    padX = toBoard(e.clientX);
+    launch();
+  });
+  document.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    if (e.key === 'ArrowLeft') keys.left = true;
+    else if (e.key === 'ArrowRight') keys.right = true;
+    else if (e.key === ' ') {
+      if (state === 'run') {
+        if (stuck) launch();
+        else pause();
+      } else if (state === 'pause') run();
+      else start();
+    } else return;
+    e.preventDefault();
+  });
+  document.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft') keys.left = false;
+    if (e.key === 'ArrowRight') keys.right = false;
+  });
+  document.addEventListener('visibilitychange', () => document.hidden && pause());
+
+  buildLevel();
+  draw();
+</script>

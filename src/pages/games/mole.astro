@@ -1,0 +1,197 @@
+---
+import GameLayout from '~/components/games/GameLayout.astro';
+
+const faqs = [
+  {
+    q: '한 판은 얼마나 걸리나요?',
+    a: '30초예요. 짧게 한 판씩 하기 좋고, 아이와 번갈아 하며 점수 내기를 하기에도 알맞아요.',
+  },
+  {
+    q: '폭탄을 누르면 어떻게 되나요?',
+    a: '폭탄 두더지를 누르면 3점이 깎여요. 두더지와 폭탄을 잘 보고 골라서 눌러야 합니다.',
+  },
+  {
+    q: '황금 두더지는 뭔가요?',
+    a: '가끔 나오는 황금 두더지는 3점이에요. 대신 짧게 나왔다 들어가서 빨리 눌러야 해요.',
+  },
+  {
+    q: 'PC에서 키보드로도 되나요?',
+    a: '네. 숫자 키패드 배열처럼 1~9 키가 아홉 구멍에 하나씩 맞춰져 있어요. 7·8·9가 윗줄, 1·2·3이 아랫줄입니다.',
+  },
+];
+---
+
+<GameLayout
+  slug="mole"
+  title="두더지 잡기 게임 — 30초 두더지 게임 (어린이·온 가족)"
+  description="구멍에서 튀어나오는 두더지를 30초 동안 최대한 많이 잡는 무료 두더지 잡기 게임. 황금 두더지는 3점, 폭탄은 감점. 큰 버튼이라 아이도 어르신도 쉽게 해요."
+  heading="🔨 두더지 잡기"
+  lead="30초 동안 튀어나오는 두더지를 눌러 잡으세요. 폭탄은 누르면 안 돼요!"
+  faqs={faqs}
+>
+  <div slot="game" class="select-none">
+    <div class="flex flex-wrap items-center gap-x-4 text-lg font-bold text-heading dark:text-white">
+      <span>점수 <span id="ml-score">0</span></span>
+      <span>남은 시간 <span id="ml-time">30</span>초</span>
+      <span class="ml-auto text-sm font-medium text-muted dark:text-slate-400">최고 <span id="ml-best">0</span></span>
+    </div>
+    <div id="ml-grid" class="mx-auto mt-3 grid max-w-sm grid-cols-3 gap-3" style="touch-action: manipulation">
+      {
+        Array.from({ length: 9 }, (_, i) => (
+          <button
+            type="button"
+            class="ml-hole relative aspect-square overflow-hidden rounded-full"
+            data-i={i}
+            aria-label={`구멍 ${i + 1}`}
+          >
+            <span class="ml-pop pointer-events-none absolute inset-x-0 bottom-0 flex h-full items-end justify-center text-6xl" />
+          </button>
+        ))
+      }
+    </div>
+    <div class="mt-4 text-center">
+      <button type="button" class="mg-btn mg-primary" id="ml-start">▶ 시작 (30초)</button>
+      <p id="ml-msg" class="mt-2 font-semibold" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <h2>하는 방법</h2>
+  <ol>
+    <li><strong>시작</strong>을 누르면 30초 동안 아홉 구멍에서 두더지가 번갈아 튀어나와요.</li>
+    <li>🐹 두더지는 1점, ✨ 황금 두더지는 3점, 💣 폭탄은 -3점입니다.</li>
+    <li>시간이 지날수록 두더지가 더 빨리 들어가요.</li>
+    <li>PC는 숫자 키 1~9로도 칠 수 있어요(7·8·9가 윗줄).</li>
+  </ol>
+
+  <h2>점수 잘 내는 요령</h2>
+  <ul>
+    <li><strong>가운데를 보기.</strong> 눈을 가운데 구멍에 두면 아홉 구멍이 한눈에 들어와요.</li>
+    <li><strong>폭탄은 참기.</strong> 급하게 누르다 폭탄을 치면 3점이 날아가요. 모양을 보고 누르세요.</li>
+    <li><strong>황금 두더지 우선.</strong> 두 마리가 동시에 나오면 황금 두더지부터 잡으세요.</li>
+  </ul>
+  <p>손이 빠른지 궁금하다면 <a href="/games/reaction">반응속도 테스트</a>도 해 보세요.</p>
+</GameLayout>
+
+<style>
+  .ml-hole {
+    background: radial-gradient(ellipse at 50% 85%, #3f2d1f 0 38%, #8b5e3c 40% 100%);
+    border: 3px solid #6b4423;
+  }
+  .ml-pop {
+    transform: translateY(100%);
+    transition: transform 0.12s ease-out;
+    padding-bottom: 12%;
+  }
+  .ml-pop.up {
+    transform: translateY(0);
+  }
+  .ml-hole.hit {
+    outline: 4px solid #ffe45c;
+  }
+</style>
+
+<script>
+  const KEY = 'zin-mole-v1';
+  const LEN = 30;
+  const $ = (id: string) => document.getElementById(id)!;
+  const holes = [...document.querySelectorAll<HTMLButtonElement>('.ml-hole')];
+  const pops = holes.map((h) => h.querySelector<HTMLElement>('.ml-pop')!);
+  type Kind = 'mole' | 'gold' | 'bomb';
+  const EMOJI: Record<Kind, string> = { mole: '🐹', gold: '✨', bomb: '💣' };
+  const POINT: Record<Kind, number> = { mole: 1, gold: 3, bomb: -3 };
+  const live: Array<{ kind: Kind; timer: number } | null> = Array(9).fill(null);
+  let score = 0;
+  let endAt = 0;
+  let running = false;
+  let spawnTimer = 0;
+  let tick = 0;
+  let best = 0;
+  try {
+    best = Number(localStorage.getItem(KEY)) || 0;
+  } catch {
+    /* 무시 */
+  }
+  $('ml-best').textContent = String(best);
+
+  function hide(i: number) {
+    const m = live[i];
+    if (m) clearTimeout(m.timer);
+    live[i] = null;
+    pops[i].classList.remove('up');
+  }
+  function spawn() {
+    if (!running) return;
+    const left = (endAt - performance.now()) / 1000;
+    const progress = 1 - left / LEN;
+    const free = live.map((m, i) => (m ? -1 : i)).filter((i) => i >= 0);
+    if (free.length) {
+      const i = free[Math.floor(Math.random() * free.length)];
+      const r = Math.random();
+      const kind: Kind = r < 0.12 ? 'gold' : r < 0.3 ? 'bomb' : 'mole';
+      const stay = (kind === 'gold' ? 550 : 1100) - progress * 450;
+      pops[i].textContent = EMOJI[kind];
+      pops[i].classList.add('up');
+      live[i] = { kind, timer: window.setTimeout(() => hide(i), stay) };
+    }
+    spawnTimer = window.setTimeout(spawn, 650 - progress * 300 + Math.random() * 250);
+  }
+  function whack(i: number) {
+    const m = live[i];
+    if (!running || !m) return;
+    score = Math.max(0, score + POINT[m.kind]);
+    $('ml-score').textContent = String(score);
+    holes[i].classList.add('hit');
+    setTimeout(() => holes[i].classList.remove('hit'), 150);
+    pops[i].textContent = m.kind === 'bomb' ? '💥' : '😵';
+    clearTimeout(m.timer);
+    live[i] = null;
+    setTimeout(() => pops[i].classList.remove('up'), 160);
+  }
+  function finish() {
+    running = false;
+    clearTimeout(spawnTimer);
+    clearInterval(tick);
+    holes.forEach((_, i) => hide(i));
+    const record = score > best;
+    if (record) {
+      best = score;
+      $('ml-best').textContent = String(best);
+      try {
+        localStorage.setItem(KEY, String(best));
+      } catch {
+        /* 무시 */
+      }
+    }
+    $('ml-msg').textContent = `${score}점! ${record && score > 0 ? '🎉 최고 기록이에요.' : '한 판 더?'}`;
+    $('ml-start').textContent = '▶ 다시 하기';
+    ($('ml-start') as HTMLButtonElement).disabled = false;
+  }
+  function start() {
+    score = 0;
+    $('ml-score').textContent = '0';
+    $('ml-msg').textContent = '';
+    ($('ml-start') as HTMLButtonElement).disabled = true;
+    running = true;
+    endAt = performance.now() + LEN * 1000;
+    tick = window.setInterval(() => {
+      const left = Math.max(0, Math.ceil((endAt - performance.now()) / 1000));
+      $('ml-time').textContent = String(left);
+      if (left <= 0) finish();
+    }, 200);
+    spawn();
+  }
+
+  $('ml-start').addEventListener('click', start);
+  holes.forEach((h, i) =>
+    h.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      whack(i);
+    })
+  );
+  // 숫자 키패드 배열: 7 8 9 / 4 5 6 / 1 2 3
+  const KEYMAP: Record<string, number> = { '7': 0, '8': 1, '9': 2, '4': 3, '5': 4, '6': 5, '1': 6, '2': 7, '3': 8 };
+  document.addEventListener('keydown', (e) => {
+    const i = KEYMAP[e.key];
+    if (i !== undefined) whack(i);
+  });
+</script>

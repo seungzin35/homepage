@@ -1,0 +1,245 @@
+---
+import GameLayout from '~/components/games/GameLayout.astro';
+
+const faqs = [
+  {
+    q: '블록이 왜 점점 작아지나요?',
+    a: '아래 블록에서 삐져나온 부분은 잘려 떨어져요. 그래서 어긋나게 놓을수록 다음 블록이 좁아지고, 다 잘려 나가면 끝납니다.',
+  },
+  {
+    q: '"딱 맞음"은 언제 나오나요?',
+    a: '아래 블록과 거의 같은 자리(3픽셀 안)에 놓으면 딱 맞음으로 쳐서 잘리지 않고, 다섯 번 연속이면 블록이 조금 넓어져요.',
+  },
+  {
+    q: '어떻게 조작하나요?',
+    a: '게임판 아무 곳이나 누르거나, PC는 스페이스바를 누르면 움직이던 블록이 그 자리에 떨어집니다. 버튼 하나로 하는 게임이에요.',
+  },
+  {
+    q: '최고 기록은 어디에 저장되나요?',
+    a: '지금 쓰는 브라우저에만 저장됩니다. 서버로 보내지 않아요.',
+  },
+];
+---
+
+<GameLayout
+  slug="stack"
+  title="탑 쌓기 게임 — 한 번 터치로 블록 높이 쌓기 (무료)"
+  description="좌우로 움직이는 블록을 타이밍 맞춰 눌러 높이 쌓는 무료 탑 쌓기 게임. 어긋난 부분은 잘려 나가고, 딱 맞추면 그대로. 버튼 하나로 하는 1분 게임, 최고 층수 저장."
+  heading="🏗️ 탑 쌓기"
+  lead="움직이는 블록이 아래 블록과 겹칠 때 눌러서 떨어뜨리세요. 어긋난 만큼 잘려 나가요."
+  faqs={faqs}
+>
+  <div slot="game" class="select-none">
+    <div class="flex items-center text-lg font-bold text-heading dark:text-white">
+      <span><span id="st-floor">0</span>층</span>
+      <span id="st-combo" class="ml-3 text-sm text-amber-600 dark:text-amber-300"></span>
+      <span class="ml-auto text-sm font-medium text-muted dark:text-slate-400">최고 <span id="st-best">0</span>층</span>
+    </div>
+    <div class="relative mx-auto mt-3 w-full max-w-sm">
+      <canvas
+        id="st-board"
+        width="360"
+        height="540"
+        class="block w-full rounded-2xl border-2 border-indigo-200 dark:border-slate-700"
+        style="touch-action: manipulation; aspect-ratio: 360 / 540"
+        aria-label="탑 쌓기 게임판"></canvas>
+      <button
+        type="button"
+        id="st-overlay"
+        class="absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-slate-900/55 text-white"
+      >
+        <span id="st-title" class="text-3xl font-black">🏗️ 시작</span>
+        <span id="st-sub" class="mt-2 text-base opacity-90">눌러서 시작 · 누를 때마다 블록이 떨어져요</span>
+      </button>
+    </div>
+  </div>
+
+  <h2>하는 방법</h2>
+  <ol>
+    <li>블록이 좌우로 왔다 갔다 해요. 아래 블록과 겹치는 순간 게임판을 누르세요(PC는 <kbd>스페이스바</kbd>).</li>
+    <li>아래 블록 밖으로 삐져나온 부분은 잘려 떨어지고, 남은 폭이 다음 블록 폭이 됩니다.</li>
+    <li>딱 맞게 놓으면 잘리지 않아요. 다섯 번 연속으로 딱 맞추면 블록이 조금 넓어집니다.</li>
+    <li>블록이 아래와 하나도 안 겹치면 끝. 층이 오를수록 블록이 빨라져요.</li>
+  </ol>
+
+  <h2>높이 쌓는 요령</h2>
+  <ul>
+    <li><strong>블록 가장자리를 보기.</strong> 블록 전체보다 한쪽 모서리가 아래 블록 모서리와 맞는 순간을 보세요.</li>
+    <li><strong>리듬 타기.</strong> 왔다 갔다 하는 박자를 속으로 세면 누르는 때가 일정해집니다.</li>
+    <li>
+      <strong>폭이 좁아지면 천천히.</strong> 좁을수록 조금만 어긋나도 끝나니, 서두르지 말고 한 번 더 지켜본 뒤 누르세요.
+    </li>
+  </ul>
+  <p>버튼 하나로 하는 게임이 좋다면 <a href="/games/reaction">반응속도 테스트</a>도 있어요.</p>
+</GameLayout>
+
+<script>
+  const W = 360;
+  const H = 540;
+  const BH = 26;
+  const KEY = 'zin-stack-v1';
+  const $ = (id: string) => document.getElementById(id)!;
+  const canvas = $('st-board') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+  const overlay = $('st-overlay');
+
+  type Block = { x: number; w: number; hue: number };
+  type Chip = { x: number; y: number; w: number; vy: number; hue: number };
+  let tower: Block[] = [];
+  let cur: Block = { x: 0, w: 0, hue: 0 };
+  let dir = 1;
+  let spd = 140;
+  let chips: Chip[] = [];
+  let camera = 0;
+  let combo = 0;
+  let state: 'idle' | 'run' | 'over' = 'idle';
+  let last = 0;
+  let best = 0;
+  try {
+    best = Number(localStorage.getItem(KEY)) || 0;
+  } catch {
+    /* 무시 */
+  }
+  $('st-best').textContent = String(best);
+
+  const topY = (i: number) => H - 60 - (i + 1) * BH; // i번째 블록의 화면 위치(카메라 적용 전)
+  const color = (hue: number, l = 58) => `hsl(${hue % 360} 70% ${l}%)`;
+
+  function nextBlock() {
+    const below = tower[tower.length - 1];
+    const fromLeft = tower.length % 2 === 0;
+    cur = { x: fromLeft ? -below.w : W, w: below.w, hue: below.hue + 9 };
+    dir = fromLeft ? 1 : -1;
+    spd = Math.min(360, 140 + tower.length * 6);
+  }
+
+  function reset() {
+    tower = [{ x: (W - 200) / 2, w: 200, hue: 220 }];
+    chips = [];
+    camera = 0;
+    combo = 0;
+    $('st-floor').textContent = '0';
+    $('st-combo').textContent = '';
+    nextBlock();
+  }
+
+  function drop() {
+    if (state !== 'run') return;
+    const below = tower[tower.length - 1];
+    const y = topY(tower.length);
+    let left = Math.max(cur.x, below.x);
+    let right = Math.min(cur.x + cur.w, below.x + below.w);
+    if (right - left <= 0) {
+      chips.push({ x: cur.x, y, w: cur.w, vy: 0, hue: cur.hue });
+      return gameOver();
+    }
+    if (Math.abs(cur.x - below.x) <= 3) {
+      combo++;
+      left = below.x;
+      right = below.x + below.w;
+      if (combo >= 5 && right - left < 200) {
+        // 다섯 번 연속 딱 맞으면 조금 넓혀 준다
+        left = Math.max(0, left - 6);
+        right = Math.min(W, right + 6);
+      }
+      $('st-combo').textContent = `딱 맞음 ×${combo}`;
+    } else {
+      combo = 0;
+      $('st-combo').textContent = '';
+      if (cur.x < left) chips.push({ x: cur.x, y, w: left - cur.x, vy: 0, hue: cur.hue });
+      if (cur.x + cur.w > right) chips.push({ x: right, y, w: cur.x + cur.w - right, vy: 0, hue: cur.hue });
+    }
+    tower.push({ x: left, w: right - left, hue: cur.hue });
+    $('st-floor').textContent = String(tower.length - 1);
+    nextBlock();
+  }
+
+  function draw() {
+    const dark = document.documentElement.classList.contains('dark');
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, dark ? '#020617' : '#e0e7ff');
+    g.addColorStop(1, dark ? '#1e293b' : '#f8fafc');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.translate(0, camera);
+    ctx.fillStyle = dark ? '#334155' : '#cbd5e1';
+    ctx.fillRect(0, H - 60, W, 600);
+    tower.forEach((b, i) => {
+      ctx.fillStyle = color(b.hue);
+      ctx.fillRect(b.x, topY(i), b.w, BH);
+      ctx.fillStyle = 'rgba(255,255,255,.25)';
+      ctx.fillRect(b.x, topY(i), b.w, 4);
+    });
+    if (state === 'run') {
+      ctx.fillStyle = color(cur.hue, 62);
+      ctx.fillRect(cur.x, topY(tower.length), cur.w, BH);
+    }
+    for (const c of chips) {
+      ctx.fillStyle = color(c.hue, 70);
+      ctx.fillRect(c.x, c.y, c.w, BH);
+    }
+    ctx.restore();
+  }
+
+  function loop(t: number) {
+    const dt = Math.min(0.033, (t - last) / 1000 || 0);
+    last = t;
+    if (state === 'run') {
+      cur.x += dir * spd * dt;
+      if (cur.x > W - cur.w * 0.15) dir = -1;
+      if (cur.x < -cur.w * 0.85) dir = 1;
+    }
+    const want = Math.max(0, tower.length * BH - (H - 60) * 0.55);
+    camera += (want - camera) * Math.min(1, dt * 6);
+    chips.forEach((c) => {
+      c.vy += 900 * dt;
+      c.y += c.vy * dt;
+    });
+    chips = chips.filter((c) => c.y - camera < H + 600);
+    draw();
+    if (state === 'run' || chips.length) requestAnimationFrame(loop);
+  }
+
+  function start() {
+    reset();
+    state = 'run';
+    overlay.style.display = 'none';
+    last = performance.now();
+    requestAnimationFrame(loop);
+  }
+  function gameOver() {
+    state = 'over';
+    const floors = tower.length - 1;
+    const record = floors > best;
+    if (record) {
+      best = floors;
+      $('st-best').textContent = String(best);
+      try {
+        localStorage.setItem(KEY, String(best));
+      } catch {
+        /* 무시 */
+      }
+    }
+    $('st-title').textContent = `${floors}층`;
+    $('st-sub').textContent = `${record && floors > 0 ? '🎉 최고 기록! ' : ''}눌러서 다시 하기`;
+    setTimeout(() => (overlay.style.display = 'flex'), 400);
+  }
+
+  overlay.addEventListener('click', start);
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    drop();
+  });
+  document.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+    if (e.key !== ' ') return;
+    e.preventDefault();
+    if (state === 'run') drop();
+    else start();
+  });
+
+  reset();
+  draw();
+</script>

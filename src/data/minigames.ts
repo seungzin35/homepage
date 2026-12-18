@@ -236,4 +236,28 @@ export const miniGames: MiniGame[] = [
     tags: ['낱말 퍼즐', '매일 새 문제'],
     group: 'brain',
   },
+  {
+    slug: 'breakout',
+    name: '벽돌깨기',
+    icon: '🧱',
+    summary: '받침대로 공을 튕겨 벽돌을 모두 깨는 게임. 단계가 오를수록 빨라지고 단단한 벽돌이 늘어요.',
+    tags: ['클래식', '기록 도전'],
+    group: 'solo',
+  },
+  {
+    slug: 'mole',
+    name: '두더지 잡기',
+    icon: '🔨',
+    summary: '30초 동안 튀어나오는 두더지를 잡아요. 황금 두더지는 3점, 폭탄은 감점. 큰 버튼이라 아이도 쉬워요.',
+    tags: ['30초 게임', '온 가족'],
+    group: 'kids',
+  },
+  {
+    slug: 'stack',
+    name: '탑 쌓기',
+    icon: '🏗️',
+    summary: '좌우로 움직이는 블록을 타이밍 맞춰 눌러 높이 쌓아요. 어긋난 만큼 잘려 나가는 한 버튼 게임.',
+    tags: ['1분 게임', '한 버튼'],
+    group: 'solo',
+  },
 ];
