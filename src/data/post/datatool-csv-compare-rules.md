@@ -97,3 +97,8 @@ XLSX 두 개를 비교하면 색으로 표시한 엑셀 보고서를 받을 수 
 비교 전에는 두 파일의 **열 이름과 순서**가 같은지 먼저 확인하세요. 다르면 [CSV 열 편집](https://datatool.zinnote.kr/tools/csv-columns/)으로 맞춘 뒤 비교하면 됩니다. 원본은 따로 보관해 두는 것도 잊지 마세요.
 
 도구는 [엑셀·CSV 두 파일 비교](https://datatool.zinnote.kr/tools/csv-compare/)에서 예제로 바로 써 볼 수 있습니다. 다음 글에서는 2026 연봉 실수령액 계산기를 어떤 기준으로 만들었는지, 세금과 4대보험을 어디까지 계산하고 어디서 멈췄는지 적어 보겠습니다.
+
+## 함께 보면 좋은 글
+
+- [2026 연봉 실수령액 계산기, 지급 월을 따로 고르게 만든 이유](/datatool-salary-2026-rules)
+- [CSV를 INSERT 문으로 바꾸는 도구, 일부러 넣지 않은 기능들](/datatool-csv-to-sql-rules)
