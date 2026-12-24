@@ -1,5 +1,5 @@
 ---
-publishDate: 2026-10-26T13:00:00+09:00
+publishDate: 2026-10-27T12:13:00+09:00
 title: '오프라인 무협 RPG를 만들기 시작했습니다'
 excerpt: 객잔 점소이가 강호로 나서는 이야기. 직접 만들고 있는 오프라인 무협 RPG를 소개하고, 앞으로 이 메뉴에 올릴 개발기 계획을 정리했습니다.
 image: ~/assets/images/game/field.png

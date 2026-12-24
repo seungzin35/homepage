@@ -1,5 +1,5 @@
 ---
-publishDate: 2026-10-25T09:00:00+09:00
+publishDate: 2026-10-27T12:06:00+09:00
 title: '아이폰 사진을 윈도우 PC로 옮기는 가장 쉬운 방법'
 coverTitle: '아이폰 사진|[PC로] 옮기기'
 coverSub: '가장 쉬운 방법'

@@ -1,5 +1,5 @@
 ---
-publishDate: 2026-10-26T11:00:00+09:00
+publishDate: 2026-10-27T12:11:00+09:00
 title: '청석진 사람들: 주인공과 첫 동료들'
 excerpt: 객잔 점소이 한소, 거지 소녀 연화, 산적 출신 장사 마철, 술꾼 노인 취노까지. 첫 데모에 등장하는 인물들을 소개합니다.
 image: ~/assets/images/game/party.png

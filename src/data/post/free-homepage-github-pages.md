@@ -1,5 +1,5 @@
 ---
-publishDate: 2026-10-15T09:00:00+09:00
+publishDate: 2026-10-27T12:01:00+09:00
 title: '서버 비용 0원으로 나만의 홈페이지 만들기'
 coverTitle: '서버비 [0원]|홈페이지|만들기'
 coverSub: 'GitHub Pages로 무료 시작'

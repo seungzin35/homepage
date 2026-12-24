@@ -286,7 +286,14 @@ export async function getRelatedPosts(originalPost: Post, maxResults: number = 4
     return acc;
   }, []);
 
-  postsWithScores.sort((a, b) => b.score - a.score);
+  // Same score: prefer posts published closest in time, so links spread across
+  // all posts instead of every post pointing at the same newest few.
+  const t = originalPost.publishDate.valueOf();
+  postsWithScores.sort(
+    (a, b) =>
+      b.score - a.score ||
+      Math.abs(a.post.publishDate.valueOf() - t) - Math.abs(b.post.publishDate.valueOf() - t)
+  );
 
   const selectedPosts: Post[] = [];
   let i = 0;
