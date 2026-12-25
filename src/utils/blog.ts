@@ -291,8 +291,7 @@ export async function getRelatedPosts(originalPost: Post, maxResults: number = 4
   const t = originalPost.publishDate.valueOf();
   postsWithScores.sort(
     (a, b) =>
-      b.score - a.score ||
-      Math.abs(a.post.publishDate.valueOf() - t) - Math.abs(b.post.publishDate.valueOf() - t)
+      b.score - a.score || Math.abs(a.post.publishDate.valueOf() - t) - Math.abs(b.post.publishDate.valueOf() - t)
   );
 
   const selectedPosts: Post[] = [];
